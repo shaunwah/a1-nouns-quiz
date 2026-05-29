@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>der · die · das — A1 Gender Quiz</title>
+<style>
+:root{
+  --der:#1f6feb; --die:#c0392b; --das:#16876e;
+  --ink:#1a1714; --paper:#f4ede0; --line:#d8cbb3;
+  --gold:#b8923a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:Georgia,'Iowan Old Style',serif;
+  background:
+    radial-gradient(circle at 20% 10%, #fbf6ea 0%, transparent 50%),
+    radial-gradient(circle at 90% 90%, #efe4cf 0%, transparent 55%),
+    var(--paper);
+  color:var(--ink);
+  min-height:100%;
+  display:flex; align-items:flex-start; justify-content:center;
+  padding:24px 16px 60px;
+}
+.shell{width:100%;max-width:540px}
+header{text-align:center;margin-bottom:18px;position:relative}
+.kicker{
+  font-family:'Helvetica Neue',sans-serif; text-transform:uppercase;
+  letter-spacing:.32em; font-size:11px; color:var(--gold); font-weight:700;
+  margin-bottom:6px;
+}
+h1{
+  font-size:34px; letter-spacing:-.5px; line-height:1;
+  font-weight:400;
+}
+h1 .d1{color:var(--der)} h1 .d2{color:var(--die)} h1 .d3{color:var(--das)}
+.sub{font-size:13px;color:#7a6c54;font-style:italic;margin-top:6px}
+
+.scorebar{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:18px 2px 14px; font-family:'Helvetica Neue',sans-serif;font-size:12px;
+  color:#6b5d46; letter-spacing:.04em;
+}
+.scorebar b{color:var(--ink);font-size:15px}
+.streak{color:var(--gold);font-weight:700}
+
+.progbar{text-align:center;font-family:'Helvetica Neue',sans-serif;font-size:11px;
+  letter-spacing:.1em;text-transform:uppercase;color:#9a8a6e;margin:-4px 0 14px}
+.progbar span{color:var(--ink);font-weight:700}
+
+.complete{
+  background:linear-gradient(180deg,#fffdf8,#f7f0e2);
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 1px 0 #fff inset, 0 18px 40px -22px rgba(60,40,10,.5);
+  padding:40px 28px 34px;text-align:center;position:relative;
+  animation:pop .4s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.complete:before{content:"";position:absolute;inset:6px;
+  border:1px solid rgba(184,146,58,.28);border-radius:9px;pointer-events:none}
+.complete .trophy{font-size:48px;line-height:1;margin-bottom:8px}
+.complete h2{font-size:28px;font-weight:400;letter-spacing:-.5px}
+.complete .csub{font-size:14px;color:#7a6c54;font-style:italic;margin-top:8px}
+.complete .cstats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;
+  margin:24px 0;font-family:'Helvetica Neue',sans-serif}
+.complete .cstats div{display:flex;flex-direction:column;gap:3px;
+  padding:12px 4px;background:rgba(184,146,58,.07);border-radius:8px}
+.complete .cstats b{font-size:20px;color:var(--ink)}
+.complete .cstats span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9a8a6e}
+.complete .cbtns{display:flex;gap:10px;flex-direction:column}
+@media(max-width:430px){.complete .cstats{grid-template-columns:1fr 1fr}}
+
+.card{
+  background:linear-gradient(180deg,#fffdf8,#f7f0e2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 1px 0 #fff inset, 0 18px 40px -22px rgba(60,40,10,.5);
+  padding:38px 28px 30px; text-align:center; position:relative; overflow:hidden;
+}
+.card:before{
+  content:"";position:absolute;inset:6px;border:1px solid rgba(184,146,58,.28);
+  border-radius:9px;pointer-events:none;
+}
+.eng{font-family:'Helvetica Neue',sans-serif;font-size:12px;text-transform:uppercase;
+  letter-spacing:.18em;color:#9a8a6e;margin-bottom:10px}
+.noun{font-size:40px;line-height:1.05;letter-spacing:-.5px;margin-bottom:4px}
+.blank{color:#bdae92}
+.hint{font-size:12px;color:#9a8a6e;font-style:italic;height:16px;margin-top:8px}
+
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:26px}
+.choice{
+  font-family:'Helvetica Neue',sans-serif;font-weight:700;font-size:18px;
+  padding:16px 6px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fffdf8;cursor:pointer;transition:transform .12s, box-shadow .12s, background .12s;
+  letter-spacing:.02em;
+}
+.choice[data-a="der"]{color:var(--der)}
+.choice[data-a="die"]{color:var(--die)}
+.choice[data-a="das"]{color:var(--das)}
+.choice:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 18px -12px rgba(0,0,0,.4)}
+.choice:disabled{cursor:default;opacity:.55}
+.choice.correct{color:#fff!important;opacity:1}
+.choice.correct[data-a="der"]{background:var(--der);border-color:var(--der)}
+.choice.correct[data-a="die"]{background:var(--die);border-color:var(--die)}
+.choice.correct[data-a="das"]{background:var(--das);border-color:var(--das)}
+.choice.wrong{background:#8a7a60;color:#fff!important;border-color:#8a7a60;opacity:1}
+
+.feedback{height:22px;margin-top:16px;font-size:14px;font-style:italic}
+.feedback.ok{color:var(--das)} .feedback.no{color:var(--der)}
+
+.controls{display:flex;gap:10px;margin-top:18px}
+button.act{
+  flex:1;font-family:'Helvetica Neue',sans-serif;font-weight:600;font-size:14px;
+  padding:13px;border-radius:10px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);cursor:pointer;letter-spacing:.04em;
+  transition:opacity .12s,transform .1s;
+}
+button.act.ghost{background:transparent;color:var(--ink)}
+button.act:hover{opacity:.88} button.act:active{transform:scale(.98)}
+button.act:disabled{opacity:.3;cursor:default}
+
+.bottombar{display:flex;justify-content:center;gap:18px;margin-top:22px;
+  font-family:'Helvetica Neue',sans-serif;font-size:12px}
+.bottombar a{color:#7a6c54;cursor:pointer;text-decoration:none;border-bottom:1px dotted #b9a886}
+.bottombar a:hover{color:var(--ink)}
+
+.chapters{margin:6px 2px 0;font-family:'Helvetica Neue',sans-serif;
+  background:rgba(184,146,58,.06);border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px}
+.chapters summary{cursor:pointer;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:#7a6c54;font-weight:700;list-style:none;
+  outline:none;user-select:none}
+.chapters summary::-webkit-details-marker{display:none}
+.chapters summary:before{content:"▸ ";color:var(--gold)}
+.chapters[open] summary:before{content:"▾ "}
+.chapters summary:hover{color:var(--ink)}
+.chapters #chapInfo{text-transform:none;letter-spacing:normal;
+  font-weight:400;font-style:italic;color:#9a8a6e}
+.chapActions{display:flex;gap:16px;margin:12px 0 4px;font-size:12px}
+.chapActions a{cursor:pointer;color:#7a6c54;border-bottom:1px dotted #b9a886}
+.chapActions a:hover{color:var(--ink)}
+.chapGrid{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px;
+  max-height:280px;overflow-y:auto}
+.chapItem{display:flex;align-items:center;gap:10px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:8px;cursor:pointer;
+  background:#fffdf8;transition:background .12s}
+.chapItem:hover{background:#fff}
+.chapItem.on{background:rgba(31,111,235,.08);border-color:#9bbcf0}
+.chapItem input{accent-color:var(--der);width:16px;height:16px;flex-shrink:0}
+.chapItem .num{font-weight:700;color:var(--ink);width:18px;flex-shrink:0}
+.chapItem .ttl{font-family:Georgia,serif;font-size:14px;flex:1}
+.chapItem .cnt{font-size:11px;color:#9a8a6e;flex-shrink:0}
+.chapters #applyChapters{width:100%;margin-top:4px;padding:11px}
+
+.history{margin-top:22px;font-family:'Helvetica Neue',sans-serif;
+  border-top:1px solid var(--line);padding-top:14px}
+.history summary{cursor:pointer;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:#7a6c54;font-weight:700;list-style:none;
+  outline:none;user-select:none}
+.history summary::-webkit-details-marker{display:none}
+.history summary:before{content:"▸ ";color:var(--gold)}
+.history[open] summary:before{content:"▾ "}
+.history summary:hover{color:var(--ink)}
+.history ul{list-style:none;margin-top:12px;max-height:240px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:2px}
+.history li{display:flex;align-items:baseline;gap:8px;font-size:14px;
+  padding:5px 8px;border-radius:6px}
+.history li:nth-child(odd){background:rgba(184,146,58,.07)}
+.history li .res{font-size:12px;width:16px;text-align:center;flex-shrink:0}
+.history li .res.ok{color:var(--das)}
+.history li .res.no{color:var(--der)}
+.history li .res.sk{color:#b9a886}
+.history li .art{font-weight:700;width:30px;flex-shrink:0}
+.history li .art.der{color:var(--der)}
+.history li .art.die{color:var(--die)}
+.history li .art.das{color:var(--das)}
+.history li .w{font-family:Georgia,serif}
+.history li .m{color:#9a8a6e;font-size:12px;font-style:italic;margin-left:auto;
+  text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history .empty{color:#9a8a6e;font-style:italic;font-size:13px;padding:6px 8px}
+
+.tally{display:flex;justify-content:center;gap:20px;margin-top:14px;font-size:11px;
+  font-family:'Helvetica Neue',sans-serif;color:#8a7a60;letter-spacing:.05em}
+.tally span b{color:var(--ink)}
+@media(max-width:430px){h1{font-size:28px}.noun{font-size:32px}.choice{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="kicker">DaF leicht · A1 · Gesamtwortschatz</div>
+    <h1><span class="d1">der</span> · <span class="d2">die</span> · <span class="d3">das</span></h1>
+    <div class="sub">Guess the gender — 496 nouns from the A1 glossary</div>
+  </header>
+
+  <details class="chapters" id="chapterWrap">
+    <summary>Chapters <span id="chapInfo">— all selected</span></summary>
+    <div class="chapActions">
+      <a id="chapAll">Select all</a>
+      <a id="chapNone">Only ch. 1</a>
+    </div>
+    <div class="chapGrid" id="chapGrid"></div>
+  </details>
+
+  <div class="scorebar">
+    <div>Score <b id="score">0</b> / <span id="answered">0</span></div>
+    <div class="streak">🔥 <span id="streak">0</span> streak</div>
+    <div><b id="acc">—</b> accuracy</div>
+  </div>
+
+  <div class="progbar"><span id="progress">0 / 0</span> in this round</div>
+
+  <div class="card" id="card">
+    <div class="eng" id="eng">meaning</div>
+    <div class="noun"><span class="blank">___</span> <span id="noun">Wort</span></div>
+    <div class="hint" id="hint"></div>
+
+    <div class="choices" id="choices">
+      <button class="choice" data-a="der">der</button>
+      <button class="choice" data-a="die">die</button>
+      <button class="choice" data-a="das">das</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="complete" id="complete" style="display:none"></div>
+
+  <div class="controls" id="controls">
+    <button class="act ghost" id="hintBtn">Hint</button>
+    <button class="act ghost" id="skipBtn">Skip ↷</button>
+    <button class="act" id="nextBtn" disabled>Next →</button>
+  </div>
+
+  <div class="tally">
+    <span><b id="tDer">0</b> der</span>
+    <span><b id="tDie">0</b> die</span>
+    <span><b id="tDas">0</b> das</span>
+    <span>missed: <b id="tMiss">0</b></span>
+  </div>
+
+  <div class="bottombar">
+    <a id="resetBtn">↺ Reset score</a>
+    <a id="reviewBtn">Review missed</a>
+  </div>
+
+  <details class="history" id="historyWrap">
+    <summary>Past words <span id="histCount">(0)</span></summary>
+    <ul id="historyList"></ul>
+  </details>
+</div>
+
+<script>
+const NOUNS=[["Name", "der", "name", 1], ["Vorname", "der", "first name, christian name", 1], ["Nachname", "der", "surname, family name", 1], ["Kaffee", "der", "coffee", 1], ["Tee", "der", "tea", 1], ["Schokolade", "die", "chocolate", 1], ["Chips", "die", "crisps (UK), (potato) chips (US)", 1], ["Kino", "das", "cinema", 1], ["Theater", "das", "theatre (UK), theater (US)", 1], ["Sport", "der", "sport", 1], ["Musik", "die", "music", 1], ["Fußball", "der", "football (UK), soccer (US)", 1], ["Tennis", "das", "tennis", 1], ["Sonne", "die", "sun", 1], ["Regen", "der", "rain", 1], ["Telefon", "das", "telephone", 1], ["E-Mail", "die", "email", 1], ["Tasche", "die", "bag", 1], ["Stift", "der", "pen", 1], ["Handy", "das", "mobile phone (UK), cell phone (US)", 1], ["Buch", "das", "book", 1], ["Schlüssel", "der", "key", 1], ["Flasche", "die", "bottle", 1], ["Portmonee", "das", "purse (UK), wallet (US)", 1], ["Brille", "die", "glasses", 1], ["Lippenstift", "der", "lipstick", 1], ["Foto", "das", "photo", 1], ["Heft", "das", "exercise book", 1], ["Taschentuch", "das", "tissue (UK), kleenex (US)", 1], ["Zigarette", "die", "cigarette", 1], ["Zeitung", "die", "en newspaper", 1], ["Spiegel", "der", "mirror", 1], ["Zahnbürste", "die", "toothbrush, toothbrushes", 1], ["Mann", "der", "man, men", 1], ["Frau", "die", "en woman, women", 1], ["Wort", "das", "word", 1], ["Berg", "der", "mountain", 2], ["Stadt", "die", "town, city, cities", 2], ["Land", "das", "country, countries", 2], ["Freizeit", "die", "free time, leisure time", 2], ["Sprache", "die", "language", 2], ["Computerspiel", "das", "computer game", 2], ["Restaurant", "das", "restaurant", 2], ["Souvenir", "das", "souvenir", 2], ["Auto", "das", "car", 2], ["Bier", "das", "beer", 2], ["Blume", "die", "flower", 2], ["Bürste", "die", "brush, brushes", 2], ["Gummibärchen", "das", "jelly bear", 2], ["Herz", "das", "en heart", 2], ["Hut", "der", "hat", 2], ["Messer", "das", "knife, knives", 2], ["Postkarte", "die", "postcard", 2], ["Haus", "das", "house", 2], ["Tasse", "die", "cup", 2], ["Wein", "der", "wine", 2], ["Uhr", "die", "en watch, watches", 2], ["Euro", "der", "euro", 2], ["Franken", "der", "Swiss franc", 2], ["Cent", "der", "cent", 2], ["Preis", "der", "price", 2], ["Essen", "das", "food", 3], ["Zeit", "die", "en time", 3], ["Brot", "das", "bread", 3], ["Weißbrot", "das", "white bread", 3], ["Schwarzbrot", "das", "black bread, rye bread", 3], ["Brötchen", "das", "(bread) roll, bun (US)", 3], ["Brezel", "die", "pretzel", 3], ["Bäcker", "der", "/die Bäckerin, nen baker", 3], ["Kunde", "der", "n/die Kundin, nen customer", 3], ["Kilogramm", "das", "kilogram(me)", 3], ["Prozent", "das", "percent, per cent", 3], ["Frühstück", "das", "breakfast", 3], ["Ei", "das", "egg", 3], ["Butter", "die", "butter", 3], ["Schinken", "der", "ham", 3], ["Käse", "der", "cheese", 3], ["Marmelade", "die", "jam", 3], ["Honig", "der", "honey", 3], ["Milch", "die", "milk", 3], ["Butterbrot", "das", "slice of buttered bread, bread and butter", 3], ["Abendbrot", "das", "supper", 3], ["Scheibe", "die", "Brot slice of bread", 3], ["Korb", "der", "basket", 3], ["Fisch", "der", "fish", 3], ["Imbissstand", "der", "fast food stall", 3], ["Speise", "die", "meal, food", 3], ["Getränk", "das", "drink", 3], ["Hamburger", "der", "hamburger", 3], ["Pizza", "die", "/Pizzen pizza", 3], ["Wurst", "die", "sausage", 3], ["Bratwurst", "die", "bratwurst", 3], ["Senf", "der", "mustard", 3], ["Pommes", "die", "frites  chips (UK), (french) fries (US)", 3], ["Majonäse", "die", "mayonnaise", 3], ["Salat", "der", "salad", 3], ["Hähnchen", "das", "chicken", 3], ["Wasser", "das", "water", 3], ["Mineralwasser", "das", "mineral water", 3], ["Saft", "der", "juice", 3], ["Apfelsaft", "der", "apple juice", 3], ["Cola", "die", "coke", 3], ["Limonade", "die", "lemonade (UK), soft drink (US)", 3], ["Hunger", "der", "hunger", 3], ["Durst", "der", "thirst", 3], ["Dessert", "das", "dessert", 3], ["Kuchen", "der", "cake", 3], ["Torte", "die", "gateau (UK), layer cake (US)", 3], ["Eis", "das", "icecream", 3], ["Apfel", "der", "Ä apple", 3], ["Birne", "die", "pear", 3], ["Banane", "die", "banana", 3], ["Lebensmittel", "das", "groceries, food(s)", 3], ["Jahr", "das", "year", 4], ["Monat", "der", "month", 4], ["Woche", "die", "week", 4], ["Tag", "der", "day", 4], ["Wochentag", "der", "day of the week", 4], ["Montag", "der", "Monday", 4], ["Dienstag", "der", "Tuesday", 4], ["Mittwoch", "der", "Wednesday", 4], ["Donnerstag", "der", "Thursday", 4], ["Freitag", "der", "Friday", 4], ["Samstag", "der", "Saturday", 4], ["Sonntag", "der", "Sunday", 4], ["Wochenende", "das", "weekend", 4], ["Mensch", "der", "en person, human (being)", 4], ["Beruf", "der", "job", 4], ["Student", "der", "en student (m)", 4], ["Studentin", "die", "nen student (f)", 4], ["Praktikant", "der", "en", 4], ["Praktikantin", "die", "nen", 4], ["IT-Spezialist", "der", "en IT specialist, IT expert (m)", 4], ["IT-Spezialistin", "die", "nen IT specialist, IT expert (f)", 4], ["Hotelfachmann", "der", "er,/ die Hotelfachfrau, en person trained in hotel management", 4], ["Taxifahrer", "der", "taxi driver (m)", 4], ["Taxifahrerin", "die", "nen taxi driver (f)", 4], ["Hotel", "das", "hotel", 4], ["Uni", "die", "(versität), en university, universities", 4], ["Krankenhaus", "das", "hospital", 4], ["Praktikum", "das", "die Praktika work placement (UK), internship (US)", 4], ["Kindergarten", "der", "kindergarten", 4], ["Firma", "die", "die Firmen company, companies", 4], ["Büro", "das", "office", 4], ["Mittagspause", "die", "lunch break", 4], ["Moment", "der", "moment", 4], ["Bett", "das", "en bed", 4], ["Stress", "der", "stress", 4], ["Ruhetag", "der", "day off, days off", 4], ["Supermarkt", "der", "supermarket", 4], ["Geschäft", "das", "shop (UK), store (US), business, businesses", 4], ["Party", "die", "party, parties", 4], ["Freund", "der", "friend (m)", 4], ["Freundin", "die", "nen friend (f)", 4], ["Krimi", "der", "murder mystery, detective novel", 4], ["Bus", "der", "se bus, buses (UK), busses (US)", 4], ["Haltestelle", "die", "stop", 4], ["Fahrplan", "der", "timetable", 4], ["Wunsch", "der", "wish, wishes", 5], ["Traum", "der", "dream", 5], ["Familie", "die", "family, families", 5], ["Eltern", "die", "parents", 5], ["Vater", "der", "father", 5], ["Mutter", "die", "mother", 5], ["Sohn", "der", "son", 5], ["Tochter", "die", "daughter", 5], ["Geschwister", "die", "siblings", 5], ["Bruder", "der", "brother", 5], ["Schwester", "die", "sister", 5], ["Großeltern", "die", "grandparents", 5], ["Großvater", "der", "grandfather", 5], ["Großmutter", "die", "grandmother", 5], ["Enkel", "der", "grandson", 5], ["Enkelin", "die", "nen granddaughter", 5], ["Tante", "die", "aunt", 5], ["Onkel", "der", "uncle", 5], ["Kind", "das", "child, children", 5], ["Baby", "das", "baby, babies", 5], ["Zwilling", "der", "twin", 5], ["Single", "der", "single person", 5], ["Erfolg", "der", "success, successes", 5], ["Glück", "das", "(nur Sing.) luck", 5], ["Gesundheit", "die", "(nur Sing.) health", 5], ["Liebe", "die", "(nur Sing.) love", 5], ["Leben", "das", "life, lives", 5], ["Angst", "die", "Äe fear", 5], ["Spaß", "der", "fun", 5], ["Weg", "der", "path, way", 5], ["Ziel", "das", "goal", 5], ["Musiker", "der", "musician (m)", 5], ["Musikerin", "die", "nen musician (f)", 5], ["Gitarre", "die", "guitar", 5], ["Star", "der", "star", 5], ["Fan", "der", "fan", 5], ["Song", "der", "song", 5], ["Garten", "der", "garden", 5], ["Zoo", "der", "zoo", 5], ["Affe", "der", "ape, monkey", 5], ["Fotograf", "der", "en photographer (m)", 5], ["Fotografin", "die", "nen photographer (f)", 5], ["Journalist", "der", "en journalist (m)", 5], ["Journalistin", "die", "nen journalist (f)", 5], ["Welt", "die", "(nur Sing.) world", 5], ["Weltreise", "die", "roundtheworld trip, world trip", 5], ["Million", "die", "en million", 5], ["Geld", "das", "money", 5], ["Bestseller", "der", "bestseller", 5], ["Überraschung", "die", "en surprise", 5], ["Ort", "der", "place", 6], ["Straße", "die", "street", 6], ["Kunst", "die", "art", 6], ["Kultur", "die", "en culture", 6], ["Café", "das", "café", 6], ["Turm", "der", "tower", 6], ["Fernsehturm", "der", "television tower", 6], ["Aussicht", "die", "en view", 6], ["Ticket", "das", "ticket", 6], ["Stadtrundfahrt", "die", "en sightseeing tour (of the city)", 6], ["Sehenswürdigkeit", "die", "en sight, attraction", 6], ["Museum", "das", "Museen museum", 6], ["Geschichte", "die", "(hier nur Sg.) history", 6], ["Park", "der", "park", 6], ["Insel", "die", "island", 6], ["Schiff", "das", "ship", 6], ["Boot", "das", "boat", 6], ["Bar", "die", "bar", 6], ["Strandbar", "die", "beach bar", 6], ["Club", "der", "club", 6], ["Cocktail", "der", "cocktail", 6], ["Einkaufszentrum", "das", "zentren shopping centre (UK),  center,  mall (US)", 6], ["Kaufhaus", "das", "department store", 6], ["Flohmarkt", "der", "flea market, jumble (UK) [rummage (US)] sale", 6], ["Galerie", "die", "gallery, galleries", 6], ["Tourist", "der", "en tourist (m)", 6], ["Touristin", "die", "nen tourist (f)", 6], ["Tour", "die", "en tour", 6], ["Bahnhof", "der", "(railway) station", 6], ["Station", "die", "en stop", 6], ["U-Bahn", "die", "en underground, tube (UK), subway (US)", 6], ["S-Bahn", "die", "en surburban train", 6], ["Karte", "die", "map", 6], ["Bibliothek", "die", "en library, libraries", 6], ["Platz", "der", "square", 6], ["Leute", "die", "people", 6], ["DJ", "der", "DJ", 6], ["Idee", "die", "idea", 6], ["Produkt", "das", "product", 6], ["Erfahrung", "die", "en experience", 6], ["Studium", "das", "Studien study, studies", 6], ["Studentenwohnheim", "das", "e", 6], ["Zimmer", "das", "room", 6], ["WG", "die", "(Wohngemeinschaft, en)", 6], ["Dorf", "das", "village", 6], ["Fahrrad", "das", "bike, bicycle", 6], ["Open-Air-Kino", "das", "open air cinema", 6], ["Besuch", "der", "visit", 6], ["Bär", "der", "en bear", 6], ["Künstler", "der", "artist (m)", 6], ["Künstlerin", "die", "nen artist (f)", 6], ["Natur", "die", "nature", 7], ["Schnee", "der", "snow", 7], ["Wiese", "die", "meddow", 7], ["Wald", "der", "wood", 7], ["Baum", "der", "tree", 7], ["Vogel", "der", "bird", 7], ["Meer", "das", "sea", 7], ["Strand", "der", "beach, beaches", 7], ["Muschel", "die", "shell", 7], ["Welle", "die", "wave", 7], ["Gemüse", "das", "vegetables (pl)", 7], ["Obst", "das", "fruit", 7], ["Zeitschrift", "die", "en newspaper", 7], ["Thema", "das", "Themen topic", 7], ["Seite", "die", "page", 7], ["Leser", "der", "reader (m)", 7], ["Leserin", "die", "nen reader (f)", 7], ["Problem", "das", "problem", 7], ["Computer", "der", "computer", 7], ["Bergführer", "der", "mountain guide (m)", 7], ["Bergführerin", "die", "nen mountain guide (f)", 7], ["Fischer", "der", "fisher", 7], ["Hausfrau", "die", "en housewife, housewives", 7], ["Bauer", "der", "farmer (m)", 7], ["Bäuerin", "die", "nen farmer (f)", 7], ["Tier", "das", "animal", 7], ["See", "der", "lake", 7], ["Fluss", "der", "river", 7], ["Ruhe", "die", "peace", 7], ["Frühling", "der", "spring", 7], ["Sommer", "der", "summer", 7], ["Herbst", "der", "autumn (UK), fall (US)", 7], ["Winter", "der", "winter", 7], ["Himmel", "der", "sky", 7], ["Kopf", "der", "head", 7], ["Richtung", "die", "en direction", 7], ["Ampel", "die", "traffic light", 7], ["Fußweg", "der", "footpath", 7], ["Radweg", "der", "cycle path/track", 7], ["T-Shirt", "das", "Tshirt", 7], ["Pullover", "der", "jumper, pullover (UK), jersey (US)", 7], ["Regenjacke", "die", "cagoul(e) (UK), wind breaker (US), raincoat", 7], ["Hobby", "das", "hobby, hobbies", 7], ["Verkehrsmittel", "das", "means of transport", 7], ["Schild", "das", "sign", 7], ["Bewegung", "die", "en movement, activity", 7], ["Protokoll", "das", "record", 7], ["Alter", "das", "age", 7], ["Informatiker", "der", "computer specialist (m)", 7], ["Informatikerin", "die", "nen computer specialist (f)", 7], ["Notiz", "die", "en note", 7], ["Arbeit", "die", "(hier nur Sg.) work", 7], ["Wetter", "das", "weather", 7], ["Rücken", "der", "back", 7], ["Schmerz", "der", "en pain", 7], ["Rückenschmerzen", "die", "back pain, backache", 7], ["Kopfschmerzen", "die", "headache", 7], ["Fitnessstudio", "das", "fitness studio", 7], ["Person", "die", "en person", 7], ["Kollege", "der", "colleague (m)", 7], ["Kollegin", "die", "nen colleague (f)", 7], ["Chef", "der", "boss, bosses (m)", 7], ["Chefin", "die", "nen boss, bosses (f)", 7], ["Hotelzimmer", "das", "hotel room", 8], ["Studentenzimmer", "das", "student‘s room, student‘s dorm", 8], ["Einfamilienhaus", "das", "detached house (UK), single family house (US)", 8], ["Wohnung", "die", "en flat (UK), apartment (US)", 8], ["Ferienwohnung", "die", "en holiday flat (UK), holiday apartment (US)", 8], ["Zweizimmerwohnung", "die", "en", 8], ["Miete", "die", "rent", 8], ["Mietwohnung", "die", "en rented flat", 8], ["Norden", "der", "north", 8], ["Süden", "der", "south", 8], ["Westen", "der", "west", 8], ["Osten", "der", "east", 8], ["Angebot", "das", "offer", 8], ["Großstadt", "die", "city, cities", 8], ["Einwohner", "der", "inhabitant (m)", 8], ["Einwohnerin", "die", "nen inhabitant (f)", 8], ["Bauernhof", "der", "farm", 8], ["Wohnwagen", "der", "caravan", 8], ["Leuchtturm", "der", "lighthouse", 8], ["Baumhaus", "das", "tree house", 8], ["Hausboot", "das", "house boat", 8], ["Nachbar", "der", "neighbour (UK), neigbor (US) (m)", 8], ["Nachbarin", "die", "nen neighbour (UK), neigbor (US) (f)", 8], ["Dusche", "die", "shower", 8], ["Internet", "das", "internet", 8], ["Koffer", "der", "(suit)case", 8], ["Maus", "die", "mouse, mice", 8], ["Hund", "der", "dog", 8], ["Katze", "die", "cat", 8], ["Fenster", "das", "window", 8], ["Stuhl", "der", "chair", 8], ["Tisch", "der", "table", 8], ["Schreibtisch", "der", "desk", 8], ["Esstisch", "der", "dining table", 8], ["Schrank", "der", "cupboard", 8], ["Kühlschrank", "der", "fridge, refrigerator", 8], ["Decke", "die", "blanket", 8], ["Kissen", "das", "cushion, pillow", 8], ["Kinderbett", "das", "en cot, crib", 8], ["Teddybär", "der", "en teddy (bear), teddies, teddy bears", 8], ["Fernseher", "der", "television, TV", 8], ["Sofa", "das", "sofa", 8], ["Arbeitszimmer", "das", "study, studies", 8], ["Wohnzimmer", "das", "living room, lounge", 8], ["Esszimmer", "das", "dining room", 8], ["Schlafzimmer", "das", "bedroom", 8], ["Kinderzimmer", "das", "children‘s room", 8], ["Küche", "die", "kitchen", 8], ["Badezimmer", "das", "(das Bad,  er) bathroom", 8], ["Badewanne", "die", "bath (tub)", 8], ["Toilette", "die", "toilet", 8], ["Lampe", "die", "lamp", 8], ["Licht", "das", "light", 8], ["Nationalität", "die", "en nationality, nationalities", 8], ["Interesse", "das", "interest", 8], ["Adresse", "die", "address, addresses", 8], ["Wohnort", "der", "place of residence", 8], ["Hausnummer", "die", "house number", 8], ["Pflanze", "die", "plant", 8], ["Fotoapparat", "der", "camera", 8], ["Kaffeemaschine", "die", "coffee machine", 8], ["Geschenk", "das", "present, gift", 8], ["Ding", "das", "thing", 8], ["Lieblingsding", "das", "favourite thing (UK), favorite thing (US)", 8], ["Nachricht", "die", "en message", 8], ["Trend", "der", "trend", 9], ["Kleidung", "die", "clothes", 9], ["Schmuck", "der", "jewellery (UK), jewelery (US)", 9], ["Schuh", "der", "shoe", 9], ["Unterwäsche", "die", "underwear", 9], ["Sportsachen", "die", "sports things", 9], ["Waschmaschine", "die", "washing machine", 9], ["Werkzeug", "das", "tool", 9], ["Bankkonto", "das", "konten bank account", 9], ["Passwort", "das", "password", 9], ["Wissen", "das", "knowledge", 9], ["Mobiltelefon", "das", "mobile phone (UK), cell phone (US)", 9], ["Smartphone", "das", "smartphone", 9], ["Automechaniker", "der", "car mechanic", 9], ["Sonnenbrille", "die", "sunglasses", 9], ["Kette", "die", "chain, necklace", 9], ["Kleidungsstück", "das", "piece of clothing", 9], ["Hose", "die", "trousers, pants", 9], ["Badehose", "die", "swimming trunks (UK), swim trunks (US)", 9], ["Jogginghose", "die", "sweat pants, tracksuit bottoms", 9], ["Jeans", "die", "jeans", 9], ["Gürtel", "der", "belt", 9], ["Jacke", "die", "jacket", 9], ["Mantel", "der", "coat", 9], ["Regenmantel", "der", "raincoat, cagoule (UK), windcheater (US)", 9], ["Mütze", "die", "woolly hat (UK), knit cap (US), cap", 9], ["Schal", "der", "scarf, scarves", 9], ["Handschuh", "der", "glove", 9], ["Kleid", "das", "dress, dresses", 9], ["Rock", "der", "skirt", 9], ["Bluse", "die", "blouse", 9], ["Hemd", "das", "en shirt", 9], ["Anzug", "der", "suit", 9], ["Krawatte", "die", "tie", 9], ["Laufschuh", "der", "trainer (UK), sneaker (US)", 9], ["Strumpf", "der", "sock, stockings (pl.)", 9], ["Socke", "die", "sock", 9], ["Farbe", "die", "colour (UK), color (US)", 9], ["Netzwerk", "das", "network", 9], ["Fähigkeit", "die", "en ability, abilities, skill", 9], ["Lehrer", "der", "teacher (m)", 9], ["Lehrerin", "die", "nen teacher (f)", 9], ["Unterricht", "der", "lesson", 9], ["Gymnastikübung", "die", "en gymnastic exercise", 9], ["Computerprogramm", "das", "(computer) program", 9], ["Rezept", "das", "recipie", 9], ["Tipp", "der", "tip", 9], ["Brief", "der", "letter", 9], ["Märchen", "das", "fairy tale", 9], ["Bild", "das", "picture, photo", 9], ["Fest", "das", "celebration, party, parties", 10], ["Gast", "der", "guest", 10], ["Ball", "der", "(Fest) ball", 10], ["Kostüm", "das", "woman‘s suit, costume", 10], ["Maske", "die", "mask", 10], ["Politiker", "der", "politician (m)", 10], ["Politikerin", "die", "nen politician (f)", 10], ["Veranstaltung", "die", "en event", 10], ["Hilfe", "die", "help", 10], ["Modenschau", "die", "en fashion show", 10], ["Prinz", "der", "en prince", 10], ["Prinzessin", "die", "nen princess", 10], ["Gesicht", "das", "face", 10], ["Datum", "das", "Daten date", 10], ["Geburtstag", "der", "birthday", 10], ["Namenstag", "der", "saint‘s day", 10], ["Geburtstagskalender", "der", "birthday calendar", 10], ["Geburtstagskarte", "die", "birthday card", 10], ["Feier", "die", "celebration, party, parties", 10], ["Einladung", "die", "en invitation", 10], ["Entschuldigung", "die", "en apology, apologies", 10], ["Motto", "das", "motto", 10], ["Partner", "der", "partner (m)", 10], ["Partnerin", "die", "nen partner (f)", 10], ["Ordner", "der", "file", 10], ["Treffen", "das", "meeting", 10], ["Abendessen", "das", "evening meal", 10], ["Atmosphäre", "die", "atmosphere", 10], ["Organisation", "die", "en organisation", 10], ["Daten", "die", "data", 10], ["Vorspeise", "die", "starter", 10], ["Hauptspeise", "die", "main dish, dishes", 10], ["Lokal", "das", "pub (UK), bar (US), restaurant", 10], ["Kosten", "die", "costs", 10], ["Website", "die", "website", 10], ["Telefonnummer", "die", "telephone number", 10], ["Postleitzahl", "die", "en postal code, post code (UK), zip code (US)", 10], ["Fleisch", "das", "meat", 10], ["Reis", "der", "rice", 10], ["Kartoffel", "die", "potato", 10], ["Nudel", "die", "pasta", 10], ["Tomate", "die", "tomato, tomatoes", 10], ["Zucker", "der", "sugar", 10], ["Alkohol", "der", "alcohol", 10], ["Glas", "das", "glass, glasses", 10], ["Bauch", "der", "stomach", 10], ["Bauchschmerzen", "die", "stomach ache", 10], ["Januar", "der", "January", 10], ["Februar", "der", "February", 10], ["März", "der", "March", 10], ["April", "der", "April", 10], ["Mai", "der", "May", 10], ["Juni", "der", "June", 10], ["Juli", "der", "July", 10], ["August", "der", "August", 10], ["September", "der", "September", 10], ["Oktober", "der", "October", 10], ["November", "der", "November", 10], ["Dezember", "der", "December", 10]];
+const CHAPTERS={"1": "Tschüss! Bye!", "2": "Zu Hause und auf Reisen At home and away", "3": "Essen und Zeit Eating and time", "4": "Wochentage Days of the week", "5": "Wünsche und Träume Wishes and dreams", "7": "Natur und Sport Nature and Sport", "8": "Wohnen und leben Where and how we live", "9": "Teilen und tauschen Sharing and swapping", "10": "Feste und Gäste Celebrations and guests", "6": "In … ist was los! There’s a lot to do and see in …"};
+const $=id=>document.getElementById(id);
+let pool=[], cur=null, locked=false;
+let score=0, answered=0, streak=0, best=0;
+let roundTotal=0, roundScore=0, roundAnswered=0;
+let tally={der:0,die:0,das:0}, missed=[], history=[];
+const allChaps=Object.keys(CHAPTERS).map(Number).sort((a,b)=>a-b);
+let selected=new Set(allChaps);
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function activeIndices(){return NOUNS.map((n,i)=>i).filter(i=>selected.has(NOUNS[i][3]));}
+function refillPool(){pool=shuffle(activeIndices());}
+
+function genderHint(noun,art){
+  const w=noun;
+  const endsWith=(...s)=>s.some(x=>w.endsWith(x));
+  if(endsWith('ung','heit','keit','schaft','ion','tät','ik')) return 'Endings like -ung, -heit, -ion are reliably feminine.';
+  if(endsWith('chen','lein')) return 'Diminutives -chen / -lein are always neuter.';
+  if(endsWith('e')&&art==='die') return 'Many nouns ending in -e are feminine.';
+  if(endsWith('er','en','el')&&art==='der') return 'Many agent/-er nouns are masculine.';
+  if(endsWith('um','ment')) return 'Endings -um / -ment are typically neuter.';
+  if(art==='der') return 'Think: people/professions & many one-syllable words skew masculine.';
+  if(art==='die') return 'Feminine often: abstract nouns & many -e words.';
+  return 'Neuter often: things, materials, -chen, -um, -ment.';
+}
+
+function render(){
+  if(!pool.length){ showComplete(); return; }
+  const idx=pool.pop();
+  cur={...{noun:NOUNS[idx][0],art:NOUNS[idx][1],eng:NOUNS[idx][2]}};
+  locked=false;
+  $('card').style.display='';
+  $('controls').style.display='';
+  $('complete').style.display='none';
+  $('noun').textContent=cur.noun;
+  $('eng').textContent=cur.eng||'—';
+  $('hint').textContent='';
+  $('feedback').textContent='';$('feedback').className='feedback';
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=false;b.classList.remove('correct','wrong');
+  });
+  $('nextBtn').disabled=true;
+  updateProgress();
+}
+
+function updateProgress(){
+  const done=roundTotal-pool.length-1; // current card not yet answered
+  $('progress').textContent=(done+1)+' / '+roundTotal;
+}
+
+function showComplete(){
+  $('card').style.display='none';
+  $('controls').style.display='none';
+  $('progress').textContent=roundTotal+' / '+roundTotal;
+  const c=$('complete');
+  c.style.display='';
+  const acc=roundAnswered?Math.round(roundScore/roundAnswered*100):0;
+  const skipped=roundTotal-roundAnswered;
+  c.innerHTML='<div class="trophy">🎉</div>'+
+    '<h2>Chapter complete!</h2>'+
+    '<p class="csub">You worked through all '+roundTotal+' words'+
+      (selected.size===1?' in Lektion '+[...selected][0]:' across '+selected.size+' chapters')+'.</p>'+
+    '<div class="cstats">'+
+      '<div><b>'+roundScore+'/'+roundAnswered+'</b><span>correct</span></div>'+
+      '<div><b>'+acc+'%</b><span>accuracy</span></div>'+
+      '<div><b>'+best+'</b><span>best streak</span></div>'+
+      '<div><b>'+skipped+'</b><span>skipped</span></div>'+
+    '</div>'+
+    '<div class="cbtns">'+
+      '<button class="act" id="againBtn">Play again</button>'+
+      (missed.length?'<button class="act ghost" id="cReviewBtn">Review '+missed.length+' missed</button>':'')+
+    '</div>';
+  $('againBtn').addEventListener('click',()=>{startRound();});
+  if($('cReviewBtn')) $('cReviewBtn').addEventListener('click',()=>{reviewMissed();});
+}
+
+function pick(art,btn){
+  if(locked) return;
+  locked=true; answered++; roundAnswered++;
+  const correct=cur.art;
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.a===correct) b.classList.add('correct');
+  });
+  if(art===correct){
+    score++; roundScore++; streak++; best=Math.max(best,streak);
+    tally[correct]++;
+    $('feedback').textContent='✓ Richtig! '+correct+' '+cur.noun;
+    $('feedback').className='feedback ok';
+  } else {
+    streak=0; btn.classList.add('wrong');
+    missed.push(cur);
+    $('feedback').textContent='✗ It\u2019s '+correct+' '+cur.noun;
+    $('feedback').className='feedback no';
+  }
+  logHistory(cur, art===correct?'ok':'no');
+  updateStats();
+  $('nextBtn').disabled=false;
+}
+
+function logHistory(item, res){
+  history.unshift({noun:item.noun,art:item.art,eng:item.eng,res:res});
+  renderHistory();
+}
+
+function renderHistory(){
+  $('histCount').textContent='('+history.length+')';
+  const ul=$('historyList');
+  if(!history.length){ul.innerHTML='<li class="empty">No words yet — answers and skips appear here.</li>';return;}
+  const icon={ok:'✓',no:'✗',sk:'↷'};
+  ul.innerHTML=history.map(h=>
+    '<li><span class="res '+h.res+'">'+icon[h.res]+'</span>'+
+    '<span class="art '+h.art+'">'+h.art+'</span>'+
+    '<span class="w">'+h.noun+'</span>'+
+    '<span class="m">'+(h.eng||'')+'</span></li>'
+  ).join('');
+}
+
+function updateStats(){
+  $('score').textContent=score;
+  $('answered').textContent=answered;
+  $('streak').textContent=streak;
+  $('acc').textContent=answered?Math.round(score/answered*100)+'%':'—';
+  $('tDer').textContent=tally.der;
+  $('tDie').textContent=tally.die;
+  $('tDas').textContent=tally.das;
+  $('tMiss').textContent=missed.length;
+}
+
+document.querySelectorAll('.choice').forEach(b=>{
+  b.addEventListener('click',()=>pick(b.dataset.a,b));
+});
+$('nextBtn').addEventListener('click',render);
+$('skipBtn').addEventListener('click',()=>{
+  if(locked||!cur) return;
+  locked=true; streak=0;
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.a===cur.art) b.classList.add('correct');
+  });
+  $('feedback').textContent='↷ Skipped — it\u2019s '+cur.art+' '+cur.noun;
+  $('feedback').className='feedback';
+  logHistory(cur,'sk');
+  updateStats();
+  $('nextBtn').disabled=false;
+});
+$('hintBtn').addEventListener('click',()=>{
+  if(cur) $('hint').textContent=genderHint(cur.noun,cur.art);
+});
+$('resetBtn').addEventListener('click',()=>{
+  missed=[];history=[];renderHistory();
+  startRound();
+});
+function reviewMissed(){
+  if(!missed.length){$('feedback').textContent='No missed words yet — keep going!';$('feedback').className='feedback ok';return;}
+  pool=shuffle(missed.map(m=>NOUNS.findIndex(n=>n[0]===m.noun&&n[1]===m.art)).filter(i=>i>=0));
+  roundTotal=pool.length;roundScore=0;roundAnswered=0;
+  score=0;answered=0;streak=0;best=0;tally={der:0,die:0,das:0};missed=[];
+  updateStats();
+  render();
+  $('feedback').textContent='Reviewing missed words…';
+  $('feedback').className='feedback';
+}
+$('reviewBtn').addEventListener('click',reviewMissed);
+
+function startRound(){
+  score=0;answered=0;streak=0;best=0;tally={der:0,die:0,das:0};missed=[];
+  roundScore=0;roundAnswered=0;
+  refillPool();
+  roundTotal=pool.length;
+  updateStats();
+  render();
+}
+
+document.addEventListener('keydown',e=>{
+  if(!locked){
+    if(e.key==='1'||e.key.toLowerCase()==='r') document.querySelector('[data-a=der]').click();
+    if(e.key==='2'||e.key.toLowerCase()==='d') document.querySelector('[data-a=die]').click();
+    if(e.key==='3'||e.key.toLowerCase()==='s') document.querySelector('[data-a=das]').click();
+  } else if((e.key==='Enter'||e.key===' ')&&pool.length){e.preventDefault();render();}
+});
+
+function chapterCounts(){
+  const c={}; NOUNS.forEach(n=>c[n[3]]=(c[n[3]]||0)+1); return c;
+}
+function buildChapterGrid(){
+  const counts=chapterCounts();
+  const grid=$('chapGrid');
+  grid.innerHTML=allChaps.map(ch=>{
+    const title=CHAPTERS[ch]||('Lektion '+ch);
+    const on=selected.has(ch);
+    return '<label class="chapItem'+(on?' on':'')+'" data-ch="'+ch+'">'+
+      '<input type="checkbox" '+(on?'checked':'')+'>'+
+      '<span class="num">'+ch+'</span>'+
+      '<span class="ttl">'+title+'</span>'+
+      '<span class="cnt">'+(counts[ch]||0)+'</span></label>';
+  }).join('');
+  grid.querySelectorAll('.chapItem').forEach(item=>{
+    const ch=Number(item.dataset.ch);
+    const cb=item.querySelector('input');
+    cb.addEventListener('change',()=>{
+      if(!cb.checked && selected.size===1){
+        cb.checked=true;
+        $('feedback').textContent='At least one chapter must stay selected';
+        $('feedback').className='feedback';
+        return;
+      }
+      if(cb.checked) selected.add(ch); else selected.delete(ch);
+      item.classList.toggle('on',cb.checked);
+      updateChapInfo();
+      applySelection();
+    });
+  });
+  updateChapInfo();
+}
+function updateChapInfo(){
+  const n=selected.size, total=allChaps.length;
+  let txt;
+  if(n===0) txt='— none selected';
+  else if(n===total) txt='— all selected';
+  else txt='— '+[...selected].sort((a,b)=>a-b).join(', ');
+  $('chapInfo').textContent=txt;
+}
+function applySelection(){
+  if(!selected.size){
+    $('feedback').textContent='Pick at least one chapter to start';
+    $('feedback').className='feedback';
+    return;
+  }
+  history=[];renderHistory();
+  startRound();
+  $('feedback').textContent='Now testing '+selected.size+' chapter'+(selected.size>1?'s':'')+' ('+activeIndices().length+' words)';
+  $('feedback').className='feedback';
+}
+$('chapAll').addEventListener('click',()=>{selected=new Set(allChaps);buildChapterGrid();applySelection();});
+$('chapNone').addEventListener('click',()=>{selected=new Set([allChaps[0]]);buildChapterGrid();applySelection();});
+
+buildChapterGrid();
+renderHistory();
+startRound();
+</script>
+</body>
+</html>
